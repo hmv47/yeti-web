@@ -543,7 +543,8 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
         'relay-181-mode-id': gateway.relay_181_mode_id,
         'send-181-on-redirect': gateway.send_181_on_redirect,
         'redirect-mode-id': gateway.redirect_mode_id,
-        'redirect-diversion-reason': gateway.redirect_diversion_reason
+        'redirect-diversion-reason': gateway.redirect_diversion_reason,
+        'history-info-send-mode-id': gateway.history_info_send_mode_id
       }
     end
 

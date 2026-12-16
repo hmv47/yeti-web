@@ -57,6 +57,7 @@ ActiveAdmin.register Gateway do
                  :diversion_domain,
                  :diversion_rewrite_rule, :diversion_rewrite_result,
                  :diversion_params_mode_name, :diversion_params, :diversion_limit,
+                 :history_info_send_mode_name,
                  :pai_send_mode_name,
                  :pai_domain,
                  :src_name_rewrite_rule, :src_name_rewrite_result,
@@ -317,6 +318,7 @@ ActiveAdmin.register Gateway do
   filter :sip_schema_id, as: :select, collection: proc { Gateway::SIP_SCHEMAS.invert }
   filter :privacy_mode_id, as: :select, collection: proc { Gateway::PRIVACY_MODES.invert }
   filter :dump_level_id, as: :select, collection: proc { Gateway::DUMP_LEVELS.invert }
+  filter :history_info_send_mode_id, as: :select, collection: proc { Gateway::HISTORY_INFO_SEND_MODES.invert }, input_html: { class: 'chosen' }
   filter :redirect_mode_id, as: :select, collection: proc { Gateway::REDIRECT_MODES.invert }, input_html: { class: 'chosen' }
   filter :relay_181_mode_id, as: :select, collection: proc { Gateway::RELAY_181_MODES.invert }, input_html: { class: 'chosen' }
 
@@ -492,6 +494,7 @@ ActiveAdmin.register Gateway do
           f.input :diversion_params_mode_id, as: :select, include_blank: false, collection: Gateway::DIVERSION_PARAMS_MODES.invert, input_html: { class: 'chosen' }
           f.input :diversion_params
           f.input :diversion_limit
+          f.input :history_info_send_mode_id, as: :select, include_blank: false, collection: Gateway::HISTORY_INFO_SEND_MODES.invert, input_html: { class: 'chosen' }
 
           f.input :pai_send_mode_id, as: :select, include_blank: false,
                                      collection: Gateway::PAI_SEND_MODES.invert
@@ -707,6 +710,7 @@ ActiveAdmin.register Gateway do
           row :diversion_params_mode_id, &:diversion_params_mode_name
           row :diversion_params
           row :diversion_limit
+          row :history_info_send_mode_id, &:history_info_send_mode_name
 
           row :pai_send_mode, &:pai_send_mode_name
           row :pai_domain

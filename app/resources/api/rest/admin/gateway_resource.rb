@@ -20,7 +20,8 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
              :rtp_force_relay_cn, :preserve_anonymous_from_domain, :registered_aor_mode_id,
              :incoming_auth_username, :incoming_auth_password, :origination_capacity, :termination_capacity,
              :force_cancel_routeset, :sip_schema_id,
-             :relay_181_mode_id, :send_181_on_redirect, :redirect_mode_id, :redirect_diversion_reason
+             :relay_181_mode_id, :send_181_on_redirect, :redirect_mode_id, :redirect_diversion_reason,
+             :history_info_send_mode_id
 
   paginator :paged
 
@@ -164,6 +165,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
   ransack_filter :diversion_params_mode_id, type: :number
   ransack_filter :relay_181_mode_id, type: :number
   ransack_filter :redirect_mode_id, type: :number
+  ransack_filter :history_info_send_mode_id, type: :number
 
   def self.updatable_fields(_context)
     %i[
@@ -257,6 +259,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
       send_181_on_redirect
       redirect_mode_id
       redirect_diversion_reason
+      history_info_send_mode_id
       preserve_anonymous_from_domain
       registered_aor_mode_id
       origination_capacity
