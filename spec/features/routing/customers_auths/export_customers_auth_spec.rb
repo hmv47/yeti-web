@@ -27,7 +27,10 @@ RSpec.describe 'Export Customers Auth', type: :feature do
            tag_action_value: [tag_us.id, tag_emergency.id],
            cnam_database: create(:cnam_database),
            rewrite_ss_status_id: CustomersAuth::SS_STATUS_A,
-           stir_shaken_crt: create(:stir_shaken_signing_certificate))
+           stir_shaken_crt: create(:stir_shaken_signing_certificate),
+           forward_on_dst_rewrite: true,
+           forward_diversion_reason: 'follow-me',
+           forward_send_181: true)
   end
 
   before do
@@ -78,6 +81,9 @@ RSpec.describe 'Export Customers Auth', type: :feature do
         ['Diversion policy name', item.diversion_policy_name, anything],
         ['Diversion rewrite rule', item.diversion_rewrite_rule.to_s, anything],
         ['Diversion rewrite result', item.diversion_rewrite_result.to_s, anything],
+        ['Forward on dst rewrite', item.forward_on_dst_rewrite.to_s, anything],
+        ['Forward diversion reason', item.forward_diversion_reason.to_s, anything],
+        ['Forward send 181', item.forward_send_181.to_s, anything],
         ['Pai policy name', item.pai_policy_name, anything],
         ['Pai rewrite rule', item.pai_rewrite_rule.to_s, anything],
         ['Pai rewrite result', item.pai_rewrite_result.to_s, anything],
