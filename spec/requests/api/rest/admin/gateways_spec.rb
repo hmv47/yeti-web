@@ -536,7 +536,14 @@ RSpec.describe Api::Rest::Admin::GatewaysController, type: :request do
         'incoming-auth-username': gateway.incoming_auth_username,
         'incoming-auth-password': gateway.incoming_auth_password,
         'force-cancel-routeset': gateway.force_cancel_routeset,
-        'sip-schema-id': gateway.sip_schema_id
+        'sip-schema-id': gateway.sip_schema_id,
+        'diversion-params-mode-id': gateway.diversion_params_mode_id,
+        'diversion-params': gateway.diversion_params,
+        'diversion-limit': gateway.diversion_limit,
+        'relay-181-mode-id': gateway.relay_181_mode_id,
+        'send-181-on-redirect': gateway.send_181_on_redirect,
+        'redirect-mode-id': gateway.redirect_mode_id,
+        'redirect-diversion-reason': gateway.redirect_diversion_reason
       }
     end
 

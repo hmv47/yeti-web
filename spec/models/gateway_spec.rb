@@ -19,6 +19,8 @@
 #  codecs_prefer_transcoding_for    :string           default("")
 #  dialog_nat_handling              :boolean          default(TRUE), not null
 #  diversion_domain                 :string
+#  diversion_limit                  :integer(2)
+#  diversion_params                 :string
 #  diversion_rewrite_result         :string
 #  diversion_rewrite_rule           :string
 #  dns_srv_failover_timer           :integer(4)       default(2000), not null
@@ -53,6 +55,7 @@
 #  preserve_anonymous_from_domain   :boolean          default(FALSE), not null
 #  priority                         :integer(4)       default(100), not null
 #  proxy_media                      :boolean          default(TRUE), not null
+#  redirect_diversion_reason        :string
 #  relay_hold                       :boolean          default(FALSE), not null
 #  relay_options                    :boolean          default(FALSE), not null
 #  relay_prack                      :boolean          default(FALSE), not null
@@ -67,6 +70,7 @@
 #  rtp_relay_timestamp_aligning     :boolean          default(FALSE), not null
 #  rtp_timeout                      :integer(4)       default(30), not null
 #  sdp_alines_filter_list           :string
+#  send_181_on_redirect             :boolean          default(FALSE), not null
 #  send_lnp_information             :boolean          default(FALSE), not null
 #  short_calls_limit                :float(24)        default(1.0), not null
 #  single_codec_in_200ok            :boolean          default(FALSE), not null
@@ -105,6 +109,7 @@
 #  weight                           :integer(2)       default(100), not null
 #  codec_group_id                   :integer(4)       default(1), not null
 #  contractor_id                    :integer(4)       not null
+#  diversion_params_mode_id         :integer(2)       default(0), not null
 #  diversion_send_mode_id           :integer(2)       default(1), not null
 #  dtmf_receive_mode_id             :integer(2)       default(1), not null
 #  dtmf_send_mode_id                :integer(2)       default(1), not null
@@ -120,8 +125,10 @@
 #  pop_id                           :integer(4)
 #  privacy_mode_id                  :integer(2)       default(0), not null
 #  radius_accounting_profile_id     :integer(2)
+#  redirect_mode_id                 :integer(2)       default(0), not null
 #  registered_aor_mode_id           :integer(2)       default(0), not null
 #  rel100_mode_id                   :integer(2)       default(4), not null
+#  relay_181_mode_id                :integer(2)       default(0), not null
 #  rx_inband_dtmf_filtering_mode_id :integer(2)       default(1), not null
 #  sdp_alines_filter_type_id        :integer(4)       default(0), not null
 #  sdp_c_location_id                :integer(4)       default(2), not null
@@ -190,6 +197,46 @@ RSpec.describe Gateway, type: :model do
     is_expected.to validate_presence_of(:rtp_timeout)
     is_expected.to validate_numericality_of(:rtp_timeout).is_less_than_or_equal_to(Gateway::RTP_TIMEOUT_MAX)
     is_expected.to validate_numericality_of(:rtp_timeout).is_greater_than_or_equal_to(Gateway::RTP_TIMEOUT_MIN)
+  end
+
+  describe 'diversion and forwarding settings validation' do
+    subject { FactoryBot.build(:gateway, attrs) }
+
+    context 'with valid values' do
+      let(:attrs) do
+        {
+          diversion_params_mode_id: Gateway::DIVERSION_PARAMS_MODE_ADD_MISSING,
+          diversion_params: 'reason=unconditional;counter=1;screen',
+          diversion_limit: 1,
+          relay_181_mode_id: Gateway::RELAY_181_MODE_KEEP,
+          send_181_on_redirect: true,
+          redirect_mode_id: Gateway::REDIRECT_MODE_DIVERSION,
+          redirect_diversion_reason: 'user-busy'
+        }
+      end
+
+      it { is_expected.to be_valid }
+    end
+
+    context 'with invalid values' do
+      let(:attrs) do
+        {
+          diversion_params_mode_id: 9,
+          diversion_params: 'reason=unconditional; counter=1',
+          diversion_limit: 0,
+          relay_181_mode_id: 9,
+          redirect_mode_id: 9,
+          redirect_diversion_reason: 'moved'
+        }
+      end
+
+      it 'has errors' do
+        expect(subject).not_to be_valid
+        expect(subject.errors.attribute_names).to match_array(
+          %i[diversion_params_mode_id diversion_params diversion_limit relay_181_mode_id redirect_mode_id redirect_diversion_reason]
+        )
+      end
+    end
   end
 
   shared_examples :validation_error_on_is_shared_change do

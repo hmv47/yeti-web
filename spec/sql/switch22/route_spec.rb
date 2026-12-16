@@ -580,6 +580,12 @@ RSpec.describe '#routing logic' do
                diversion_domain: vendor_gw_diversion_domain,
                diversion_rewrite_rule: vendor_gw_diversion_rewrite_rule,
                diversion_rewrite_result: vendor_gw_diversion_rewrite_result,
+               diversion_params_mode_id: vendor_gw_diversion_params_mode_id,
+               diversion_params: vendor_gw_diversion_params,
+               diversion_limit: vendor_gw_diversion_limit,
+               redirect_mode_id: vendor_gw_redirect_mode_id,
+               redirect_diversion_reason: vendor_gw_redirect_diversion_reason,
+               transfer_tel_uri_host: vendor_gw_transfer_tel_uri_host,
                dst_rewrite_rule: vendor_gw_dst_rewrite_rule,
                dst_rewrite_result: vendor_gw_dst_rewrite_result,
                to_rewrite_rule: vendor_gw_to_rewrite_rule,
@@ -601,6 +607,12 @@ RSpec.describe '#routing logic' do
       let(:vendor_gw_diversion_domain) { nil }
       let(:vendor_gw_diversion_rewrite_rule) { nil }
       let(:vendor_gw_diversion_rewrite_result) { nil }
+      let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_AS_RECEIVED }
+      let(:vendor_gw_diversion_params) { nil }
+      let(:vendor_gw_diversion_limit) { nil }
+      let(:vendor_gw_redirect_mode_id) { Gateway::REDIRECT_MODE_CORE }
+      let(:vendor_gw_redirect_diversion_reason) { nil }
+      let(:vendor_gw_transfer_tel_uri_host) { nil }
 
       let(:vendor_gw_pai_send_mode_id) { Gateway::PAI_SEND_MODE_NO_SEND }
       let(:vendor_gw_pai_domain) { nil }
@@ -645,10 +657,14 @@ RSpec.describe '#routing logic' do
                orig_append_headers_reply: orig_append_headers_reply,
                orig_disconnect_policy_id: orig_disconnect_policy.id,
                incoming_auth_username: customer_gw_incoming_auth_username,
-               incoming_auth_password: customer_gw_incoming_auth_password)
+               incoming_auth_password: customer_gw_incoming_auth_password,
+               relay_181_mode_id: customer_gw_relay_181_mode_id,
+               send_181_on_redirect: customer_gw_send_181_on_redirect)
       }
 
       let(:customer_gw_enabled) { true }
+      let(:customer_gw_relay_181_mode_id) { Gateway::RELAY_181_MODE_DEFAULT }
+      let(:customer_gw_send_181_on_redirect) { false }
       let(:customer_gw_incoming_auth_username) { nil }
       let(:customer_gw_incoming_auth_password) { nil }
 
@@ -2184,6 +2200,164 @@ RSpec.describe '#routing logic' do
             expect(subject.first[:dst_prefix_routing]).to eq('uri-name') # Original destination
             expect(subject.first[:append_headers_req]).to eq(expected_headers.join('\r\n'))
             expect(subject.second[:disconnect_code_id]).to eq(113) # last profile with route not found error
+          end
+        end
+
+        context 'with the gateway settings for 181 and redirects' do
+          it 'has the defaults in the routing profile' do
+            expect(subject.first).to include(
+              aleg_relay_181_mode_id: Gateway::RELAY_181_MODE_DEFAULT,
+              aleg_send_181_on_redirect: false,
+              bleg_redirect_mode_id: Gateway::REDIRECT_MODE_CORE,
+              bleg_redirect_diversion_reason: nil,
+              bleg_transfer_tel_uri_host: nil
+            )
+          end
+
+          context 'when set' do
+            let(:customer_gw_relay_181_mode_id) { Gateway::RELAY_181_MODE_AS_180 }
+            let(:customer_gw_send_181_on_redirect) { true }
+            let(:vendor_gw_redirect_mode_id) { Gateway::REDIRECT_MODE_DIVERSION }
+            let(:vendor_gw_redirect_diversion_reason) { 'follow-me' }
+            let(:vendor_gw_transfer_tel_uri_host) { 'tel.example.com' }
+
+            it 'passes the origination and termination gateway settings' do
+              expect(subject.first).to include(
+                aleg_relay_181_mode_id: Gateway::RELAY_181_MODE_AS_180,
+                aleg_send_181_on_redirect: true,
+                bleg_redirect_mode_id: Gateway::REDIRECT_MODE_DIVERSION,
+                bleg_redirect_diversion_reason: 'follow-me',
+                bleg_transfer_tel_uri_host: 'tel.example.com'
+              )
+            end
+          end
+        end
+
+        context 'identity CDR fields' do
+          it 'has the received headers' do
+            expect(subject.first).to include(
+              pai_in: '<sip:user1@domain1:5060;uparam1:uval11;uparam2:uval12>;nparam1:nval1,' \
+                      '"test2" <sip:user2@domain2:5061;uparam1:uval11;uparam2:uval12>;nparam1:nval1,' \
+                      '"test3" <sips:user3@domain3:5062;uparam1:uval11;uparam2:uval12>;nparam1:nval1,' \
+                      '<tel:1234567890>',
+              ppi_in: '<sip:user1@domain1:5060;uparam1:uval11;uparam2:uval12>;nparam1:nval1',
+              privacy_in: 'none',
+              rpid_in: '<sip:user1@domain1:5060;uparam1:uval11;uparam2:uval12>;nparam1:nval1',
+              rpid_privacy_in: 'rpid-privacy'
+            )
+          end
+        end
+
+        context 'as received, with parameters' do
+          let(:diversion) {
+            '[
+            {"s": "sip", "n": "name1", "u": "+38067689798989", "h": "domain1", "p": 5060, "np_arr": ["reason=user-busy","counter=1"], "up_arr": ["user=phone"]},
+            {"s": "tel", "u": "+3800000001", "np_arr": ["reason=no-answer"]},
+            {"s": "unknown"}
+          ]'
+          }
+
+          let(:vendor_gw_diversion_send_mode_id) { 4 } # as received
+
+          let!(:expected_headers) {
+            [
+              'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>;reason=user-busy;counter=1',
+              'Diversion: <tel:100000001>;reason=no-answer'
+            ]
+          }
+
+          it 'keeps scheme, host and parameters' do
+            expect(subject.first[:disconnect_code_id]).to eq(nil)
+            expect(subject.first[:append_headers_req]).to eq(expected_headers.join('\r\n'))
+          end
+
+          it 'fills the Diversion CDR fields as switch21 does' do
+            expect(subject.first[:diversion_in]).to eq(
+              '"name1" <sip:+38067689798989@domain1:5060;user=phone>;reason=user-busy;counter=1,<tel:+3800000001>;reason=no-answer'
+            )
+            expect(subject.first[:diversion_out]).to eq(
+              '"name1" <sip:1067689798989@domain1:5060;user=phone>;reason=user-busy;counter=1,<tel:100000001>;reason=no-answer'
+            )
+          end
+
+          context 'with limit' do
+            let(:vendor_gw_diversion_limit) { 1 }
+
+            it 'sends only the most recent Diversion' do
+              expect(subject.first[:append_headers_req]).to eq(expected_headers.first)
+            end
+          end
+
+          context 'with parameters added when missing' do
+            let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_ADD_MISSING }
+            let(:vendor_gw_diversion_params) { 'reason=unconditional;counter=1;screen=no' }
+
+            it 'adds only the missing parameters' do
+              expect(subject.first[:append_headers_req]).to eq(
+                [
+                  'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>;reason=user-busy;counter=1;screen=no',
+                  'Diversion: <tel:100000001>;reason=no-answer;counter=1;screen=no'
+                ].join('\r\n')
+              )
+            end
+          end
+
+          context 'with parameters overridden' do
+            let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_OVERRIDE }
+            let(:vendor_gw_diversion_params) { 'reason=unconditional;privacy=off' }
+
+            it 'replaces parameters of the same name' do
+              expect(subject.first[:append_headers_req]).to eq(
+                [
+                  'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>;counter=1;reason=unconditional;privacy=off',
+                  'Diversion: <tel:100000001>;reason=unconditional;privacy=off'
+                ].join('\r\n')
+              )
+            end
+          end
+
+          context 'with parameters replaced' do
+            let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_REPLACE }
+            let(:vendor_gw_diversion_params) { 'reason=deflection' }
+
+            it 'sends only the configured parameters' do
+              expect(subject.first[:append_headers_req]).to eq(
+                [
+                  'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>;reason=deflection',
+                  'Diversion: <tel:100000001>;reason=deflection'
+                ].join('\r\n')
+              )
+            end
+          end
+
+          context 'with all parameters removed' do
+            let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_REPLACE }
+            let(:vendor_gw_diversion_params) { nil }
+
+            it 'sends no parameters' do
+              expect(subject.first[:append_headers_req]).to eq(
+                [
+                  'Diversion: "name1" <sip:1067689798989@domain1:5060;user=phone>',
+                  'Diversion: <tel:100000001>'
+                ].join('\r\n')
+              )
+            end
+          end
+        end
+
+        context 'TEL with parameters added when missing' do
+          let(:vendor_gw_term_append_headers_req) { '' }
+          let(:vendor_gw_diversion_send_mode_id) { 3 } # send Diversion as TEL
+          let(:vendor_gw_diversion_params_mode_id) { Gateway::DIVERSION_PARAMS_MODE_ADD_MISSING }
+          let(:vendor_gw_diversion_params) { 'reason=unconditional;counter=1' }
+
+          it 'adds reason and counter' do
+            expect(subject.first[:append_headers_req]).to eq(
+              [
+                'Diversion: <tel:1067689798989;uparam1=uval11;uparam2=uval12>;nparam1=nval1;reason=unconditional;counter=1',
+                'Diversion: <tel:100000000;uparam1=uval11;uparam2=uval12>;nparam1=nval1;reason=unconditional;counter=1'
+              ].join('\r\n')
+            )
           end
         end
 

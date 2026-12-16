@@ -231,6 +231,18 @@ INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_rad
 INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1047, 'package_counter_id', 'bigint', true, 1986, false);
 INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1048, 'src_network_type_id', 'smallint', true, 1987, false);
 INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1049, 'dst_network_type_id', 'smallint', true, 1988, false);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (839, 'diversion_in', 'varchar', true, 1900, true);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (840, 'diversion_out', 'varchar', true, 1910, true);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (923, 'pai_in', 'varchar', true, 1944, true);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1000, 'ppi_in', 'varchar', true, 1945, true);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1002, 'privacy_in', 'varchar', true, 1946, true);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1003, 'rpid_in', 'varchar', true, 1947, true);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1005, 'rpid_privacy_in', 'varchar', true, 1948, true);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1006, 'pai_out', 'varchar', true, 1949, true);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1007, 'ppi_out', 'varchar', true, 1950, true);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1008, 'privacy_out', 'varchar', true, 1951, true);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1009, 'rpid_out', 'varchar', true, 1952, true);
+INSERT INTO switch22.switch_interface_out (id, name, type, custom, rank, for_radius) VALUES (1010, 'rpid_privacy_out', 'varchar', true, 1953, true);
 
 
 SELECT pg_catalog.setval('switch22.events_id_seq', 280, true);

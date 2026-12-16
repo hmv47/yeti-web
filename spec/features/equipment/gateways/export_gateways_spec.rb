@@ -19,7 +19,14 @@ RSpec.describe 'Export Gateways', type: :feature do
            termination_dst_numberlist: create(:numberlist),
            termination_src_numberlist: create(:numberlist),
            lua_script: create(:lua_script),
-           stir_shaken_crt: create(:stir_shaken_signing_certificate)
+           stir_shaken_crt: create(:stir_shaken_signing_certificate),
+           diversion_params_mode_id: Gateway::DIVERSION_PARAMS_MODE_ADD_MISSING,
+           diversion_params: 'reason=unconditional;counter=1',
+           diversion_limit: 2,
+           redirect_mode_id: Gateway::REDIRECT_MODE_DIVERSION,
+           redirect_diversion_reason: 'follow-me',
+           relay_181_mode_id: Gateway::RELAY_181_MODE_KEEP,
+           send_181_on_redirect: true
   end
 
   before do
@@ -76,6 +83,9 @@ RSpec.describe 'Export Gateways', type: :feature do
         ['Diversion send mode name',           item.diversion_send_mode.name],
         ['Diversion domain',                   item.diversion_domain.to_s],
         ['Diversion rewrite rule',             item.diversion_rewrite_rule.to_s],
+        ['Diversion params mode name',         item.diversion_params_mode_name],
+        ['Diversion params',                   item.diversion_params.to_s],
+        ['Diversion limit',                    item.diversion_limit.to_s],
         ['Diversion rewrite result',           item.diversion_rewrite_result.to_s],
         ['Pai send mode name', item.pai_send_mode_name],
         ['Pai domain', item.pai_domain.to_s],
@@ -141,6 +151,10 @@ RSpec.describe 'Export Gateways', type: :feature do
         ['Stir shaken mode name',              item.stir_shaken_mode_name],
         ['Stir shaken crt name',               item.stir_shaken_crt.name],
         ['Privacy mode name',                  item.privacy_mode_name],
+        ['Redirect mode name',                 item.redirect_mode_name],
+        ['Redirect diversion reason',          item.redirect_diversion_reason.to_s],
+        ['Relay 181 mode name',                item.relay_181_mode_name],
+        ['Send 181 on redirect',               item.send_181_on_redirect.to_s],
         ['Dump level name',                    item.dump_level_name]
       ]
     )

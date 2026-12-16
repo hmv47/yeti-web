@@ -5,6 +5,7 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
              :priority, :weight, :acd_limit, :asr_limit, :allow_origination, :allow_termination, :sst_enabled,
              :host, :port, :resolve_ruri,
              :diversion_domain, :diversion_rewrite_rule, :diversion_rewrite_result,
+             :diversion_params_mode_id, :diversion_params, :diversion_limit,
              :src_name_rewrite_rule, :src_name_rewrite_result, :src_rewrite_rule, :src_rewrite_result,
              :dst_rewrite_rule, :dst_rewrite_result, :auth_enabled, :auth_user, :auth_password, :auth_from_user,
              :auth_from_domain, :term_use_outbound_proxy, :term_force_outbound_proxy, :term_outbound_proxy,
@@ -18,7 +19,8 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
              :force_dtmf_relay, :rtp_ping, :rtp_timeout, :filter_noaudio_streams, :rtp_relay_timestamp_aligning,
              :rtp_force_relay_cn, :preserve_anonymous_from_domain, :registered_aor_mode_id,
              :incoming_auth_username, :incoming_auth_password, :origination_capacity, :termination_capacity,
-             :force_cancel_routeset, :sip_schema_id
+             :force_cancel_routeset, :sip_schema_id,
+             :relay_181_mode_id, :send_181_on_redirect, :redirect_mode_id, :redirect_diversion_reason
 
   paginator :paged
 
@@ -159,6 +161,9 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
   ransack_filter :weight, type: :number
   ransack_filter :force_cancel_routeset, type: :boolean
   ransack_filter :sip_schema_id, type: :number
+  ransack_filter :diversion_params_mode_id, type: :number
+  ransack_filter :relay_181_mode_id, type: :number
+  ransack_filter :redirect_mode_id, type: :number
 
   def self.updatable_fields(_context)
     %i[
@@ -196,6 +201,9 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
       diversion_domain
       diversion_rewrite_rule
       diversion_rewrite_result
+      diversion_params_mode_id
+      diversion_params
+      diversion_limit
       src_name_rewrite_rule
       src_name_rewrite_result
       src_rewrite_rule
@@ -245,6 +253,10 @@ class Api::Rest::Admin::GatewayResource < ::BaseResource
       network_protocol_priority
       media_encryption_mode
       sip_schema_id
+      relay_181_mode_id
+      send_181_on_redirect
+      redirect_mode_id
+      redirect_diversion_reason
       preserve_anonymous_from_domain
       registered_aor_mode_id
       origination_capacity
