@@ -127,6 +127,9 @@ en:
         use_reject_calls: "Try to block traffic using reject_calls mechanism when possible"
       customers_auth:
         check_account_balance: "Reject calls if originator hasn't enough funds"
+        forward_on_dst_rewrite: "When the destination rewrite rule, Lua script or DST numberlist of this auth changes the destination number, treat it as a forward: add a Diversion for the original number (on top of the received ones)"
+        forward_diversion_reason: "Reason of that Diversion (RFC 5806)"
+        forward_send_181: "Also send 181 Call Is Being Forwarded to the originator"
         ip: 'Comma-separated list of IPs with masks'
         require_incoming_auth: 'When enabled SIP digest auth procedure will be initiated'
         src_prefix: 'Comma-separated list of SRC number prefixes accepted by this auth record'

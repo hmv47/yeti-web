@@ -15,6 +15,7 @@ RSpec.resource 'Customer Auths' do
     dst-number-radius-rewrite-rule dst-number-radius-rewrite-result from-domain to-domain
     tag-action-value check-account-balance require-incoming-auth dump-level-id
     external-id external-type variables
+    forward-on-dst-rewrite forward-diversion-reason forward-send-181
   ]
 
   required_relationships = %i[customer rateplan routing-plan gateway account diversion-policy]

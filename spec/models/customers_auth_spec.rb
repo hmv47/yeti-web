@@ -21,6 +21,9 @@
 #  enable_audio_recording           :boolean          default(FALSE), not null
 #  enabled                          :boolean          default(TRUE), not null
 #  external_type                    :string
+#  forward_diversion_reason         :string
+#  forward_on_dst_rewrite           :boolean          default(FALSE), not null
+#  forward_send_181                 :boolean          default(FALSE), not null
 #  from_domain                      :string           default([]), is an Array
 #  interface                        :string           default([]), not null, is an Array
 #  ip                               :inet             default(["\"127.0.0.0/8\""]), is an Array
@@ -138,6 +141,11 @@ RSpec.describe CustomersAuth, type: :model do
 
     context 'ip' do
       it { is_expected.not_to allow_value([]).for(:ip) }
+    end
+
+    context 'forward_diversion_reason' do
+      it { is_expected.to allow_value(nil, '', 'unconditional', 'follow-me').for(:forward_diversion_reason) }
+      it { is_expected.not_to allow_value('moved').for(:forward_diversion_reason) }
     end
   end
 
