@@ -47,6 +47,9 @@ ActiveAdmin.register Importing::Gateway do
     column :host
     column :port
     column :registered_aor_mode, &:registered_aor_mode_display_name
+    column :diversion_params_mode, &:diversion_params_mode_display_name
+    column :relay_181_mode, &:relay_181_mode_display_name
+    column :redirect_mode, &:redirect_mode_display_name
 
     column :origination_capacity
     column :termination_capacity

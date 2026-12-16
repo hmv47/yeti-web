@@ -23,7 +23,9 @@ RSpec.describe 'switch22.load_bleg_gateway_attributes_cache' do
              rtcp_mux_mode_id: 0,
              rtcp_feedback_mode_id: 2,
              allowed_methods: %w[INVITE ACK],
-             supported_tags: %w[100rel timer])
+             supported_tags: %w[100rel timer],
+             redirect_mode_id: Gateway::REDIRECT_MODE_DIVERSION,
+             redirect_diversion_reason: 'follow-me')
     ]
   end
 
@@ -43,7 +45,9 @@ RSpec.describe 'switch22.load_bleg_gateway_attributes_cache' do
                              rtcp_mux_mode_id: gw.rtcp_mux_mode_id,
                              rtcp_feedback_mode_id: gw.rtcp_feedback_mode_id,
                              allowed_methods: PG::TextEncoder::Array.new.encode(gw.allowed_methods),
-                             supported_tags: PG::TextEncoder::Array.new.encode(gw.supported_tags)
+                             supported_tags: PG::TextEncoder::Array.new.encode(gw.supported_tags),
+                             redirect_mode_id: gw.redirect_mode_id,
+                             redirect_diversion_reason: gw.redirect_diversion_reason
                            }
                          end
                        )

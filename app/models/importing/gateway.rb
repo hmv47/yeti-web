@@ -22,6 +22,9 @@
 #  contractor_name                    :string
 #  dialog_nat_handling                :boolean
 #  diversion_domain                   :string
+#  diversion_limit                    :integer(2)
+#  diversion_params                   :string
+#  diversion_params_mode_name         :string
 #  diversion_rewrite_result           :string
 #  diversion_rewrite_rule             :string
 #  diversion_send_mode_name           :string
@@ -60,8 +63,11 @@
 #  preserve_anonymous_from_domain     :boolean
 #  priority                           :integer(4)
 #  proxy_media                        :boolean
+#  redirect_diversion_reason          :string
+#  redirect_mode_name                 :string
 #  registered_aor_mode_name           :string
 #  rel100_mode_name                   :string
+#  relay_181_mode_name                :string
 #  relay_hold                         :boolean
 #  relay_options                      :boolean
 #  relay_prack                        :boolean
@@ -78,6 +84,7 @@
 #  sdp_alines_filter_list             :string
 #  sdp_alines_filter_type_name        :string
 #  sdp_c_location_name                :string
+#  send_181_on_redirect               :boolean
 #  send_lnp_information               :boolean
 #  sensor_level_name                  :string
 #  sensor_name                        :string
@@ -112,6 +119,7 @@
 #  weight                             :integer(2)
 #  codec_group_id                     :integer(4)
 #  contractor_id                      :integer(4)
+#  diversion_params_mode_id           :integer(2)
 #  diversion_send_mode_id             :integer(2)
 #  dtmf_receive_mode_id               :integer(2)
 #  dtmf_send_mode_id                  :integer(2)
@@ -122,8 +130,10 @@
 #  o_id                               :integer(4)
 #  orig_disconnect_policy_id          :integer(4)
 #  pop_id                             :integer(4)
+#  redirect_mode_id                   :integer(2)
 #  registered_aor_mode_id             :integer(2)
 #  rel100_mode_id                     :integer(2)
+#  relay_181_mode_id                  :integer(2)
 #  rx_inband_dtmf_filtering_mode_id   :integer(2)
 #  scheduler_id                       :integer(2)
 #  sdp_alines_filter_type_id          :integer(4)
@@ -228,6 +238,13 @@ class Importing::Gateway < Importing::Base
     force_cancel_routeset
     scheduler_id
     contact_user
+    diversion_params_mode_id
+    diversion_params
+    diversion_limit
+    relay_181_mode_id
+    send_181_on_redirect
+    redirect_mode_id
+    redirect_diversion_reason
   ]
 
   self.strict_unique_attributes = %w[name]
@@ -242,9 +259,24 @@ class Importing::Gateway < Importing::Base
     sip_schema_id.nil? ? 'unknown' : Gateway::SIP_SCHEMAS[sip_schema_id]
   end
 
+  def diversion_params_mode_display_name
+    diversion_params_mode_id.nil? ? 'unknown' : Gateway::DIVERSION_PARAMS_MODES[diversion_params_mode_id]
+  end
+
+  def relay_181_mode_display_name
+    relay_181_mode_id.nil? ? 'unknown' : Gateway::RELAY_181_MODES[relay_181_mode_id]
+  end
+
+  def redirect_mode_display_name
+    redirect_mode_id.nil? ? 'unknown' : Gateway::REDIRECT_MODES[redirect_mode_id]
+  end
+
   def self.after_import_hook
     resolve_integer_constant('registered_aor_mode_id', 'registered_aor_mode_name', Gateway::REGISTERED_AOR_MODES)
     resolve_integer_constant('sip_schema_id', 'sip_schema_name', Gateway::SIP_SCHEMAS)
+    resolve_integer_constant('diversion_params_mode_id', 'diversion_params_mode_name', Gateway::DIVERSION_PARAMS_MODES)
+    resolve_integer_constant('relay_181_mode_id', 'relay_181_mode_name', Gateway::RELAY_181_MODES)
+    resolve_integer_constant('redirect_mode_id', 'redirect_mode_name', Gateway::REDIRECT_MODES)
     super
   end
 end

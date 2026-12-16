@@ -55,6 +55,7 @@ ActiveAdmin.register Gateway do
                  [:diversion_send_mode_name, proc { |row| row.diversion_send_mode.try(:name) }],
                  :diversion_domain,
                  :diversion_rewrite_rule, :diversion_rewrite_result,
+                 :diversion_params_mode_name, :diversion_params, :diversion_limit,
                  :pai_send_mode_name,
                  :pai_domain,
                  :src_name_rewrite_rule, :src_name_rewrite_result,
@@ -94,6 +95,8 @@ ActiveAdmin.register Gateway do
                  :suppress_early_media,
                  :send_lnp_information,
                  :force_one_way_early_media, :max_30x_redirects,
+                 :redirect_mode_name, :redirect_diversion_reason,
+                 :relay_181_mode_name, :send_181_on_redirect,
                  :privacy_mode_name,
                  :stir_shaken_mode_name,
                  [:stir_shaken_crt_name, proc { |row| row.stir_shaken_crt.try(:name) }],
@@ -314,6 +317,8 @@ ActiveAdmin.register Gateway do
   filter :sip_schema_id, as: :select, collection: proc { Gateway::SIP_SCHEMAS.invert }, input_html: { class: 'tom-select' }
   filter :privacy_mode_id, as: :select, collection: proc { Gateway::PRIVACY_MODES.invert }, input_html: { class: 'tom-select' }
   filter :dump_level_id, as: :select, collection: proc { Gateway::DUMP_LEVELS.invert }, input_html: { class: 'tom-select' }
+  filter :redirect_mode_id, as: :select, collection: proc { Gateway::REDIRECT_MODES.invert }, input_html: { class: 'tom-select' }
+  filter :relay_181_mode_id, as: :select, collection: proc { Gateway::RELAY_181_MODES.invert }, input_html: { class: 'tom-select' }
 
   association_ajax_filter :termination_src_numberlist_id_eq,
                           label: 'Termination SRC Numberlist',
@@ -417,6 +422,8 @@ ActiveAdmin.register Gateway do
               f.input :transparent_dialog_id
               f.input :dialog_nat_handling
               f.input :orig_disconnect_policy, input_html: { class: 'tom-select' }, include_blank: true
+              f.input :relay_181_mode_id, as: :select, include_blank: false, collection: Gateway::RELAY_181_MODES.invert, input_html: { class: 'tom-select' }
+              f.input :send_181_on_redirect
             end
           end
           column do
@@ -450,6 +457,8 @@ ActiveAdmin.register Gateway do
               f.input :allow_1xx_without_to_tag
               f.input :force_cancel_routeset
               f.input :max_30x_redirects
+              f.input :redirect_mode_id, as: :select, include_blank: false, collection: Gateway::REDIRECT_MODES.invert, input_html: { class: 'tom-select' }
+              f.input :redirect_diversion_reason, as: :select, include_blank: true, collection: Gateway::DIVERSION_REASONS, input_html: { class: 'tom-select' }
               f.input :max_transfers
               f.input :transfer_append_headers_req, as: :newline_array_of_headers
               f.input :allowed_methods, as: :select, collection: Gateway::SIP_METHODS, input_html: { class: 'tom-select-sortable', multiple: true }
@@ -481,6 +490,9 @@ ActiveAdmin.register Gateway do
           f.input :diversion_domain
           f.input :diversion_rewrite_rule
           f.input :diversion_rewrite_result
+          f.input :diversion_params_mode_id, as: :select, include_blank: false, collection: Gateway::DIVERSION_PARAMS_MODES.invert, input_html: { class: 'tom-select' }
+          f.input :diversion_params
+          f.input :diversion_limit
 
           f.input :pai_send_mode_id, as: :select, include_blank: false,
                                      collection: Gateway::PAI_SEND_MODES.invert,
@@ -629,6 +641,8 @@ ActiveAdmin.register Gateway do
             row :transparent_dialog_id
             row :dialog_nat_handling
             row :orig_disconnect_policy
+            row :relay_181_mode_id, &:relay_181_mode_name
+            row :send_181_on_redirect
 
             if s.external_id.nil? || authorized?(:allow_incoming_auth_credentials)
               row :incoming_auth_username
@@ -670,6 +684,8 @@ ActiveAdmin.register Gateway do
             row :allow_1xx_without_to_tag
             row :force_cancel_routeset
             row :max_30x_redirects
+            row :redirect_mode_id, &:redirect_mode_name
+            row :redirect_diversion_reason
             row :max_transfers
             row :transfer_append_headers_req do |row|
               pre row.transfer_append_headers_req&.join("\r\n")
@@ -699,6 +715,9 @@ ActiveAdmin.register Gateway do
           row :diversion_domain
           row :diversion_rewrite_rule
           row :diversion_rewrite_result
+          row :diversion_params_mode_id, &:diversion_params_mode_name
+          row :diversion_params
+          row :diversion_limit
 
           row :pai_send_mode, &:pai_send_mode_name
           row :pai_domain
